@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="description" content="Daily Planner — Aplikasi Manajemen Produktivitas Pribadi 100% Offline" />
+  <title>Daily Planner — Manajemen Kegiatan Harian</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-theme="light" data-card-style="elevated" data-nav="auto" class="font-medium">
+
+  <!-- PIN LOCK SCREEN -->
+  <div id="lockScreen" class="lock-screen" aria-hidden="true">
+    <div class="brand-badge" style="width:54px;height:54px;font-size:1.5rem;margin-bottom:0.75rem;">🔒</div>
+    <h2 style="font-size:1.35rem;margin-bottom:0.25rem;">Daily Planner Terkunci</h2>
+    <p id="lockSubtitle" style="color:var(--text-secondary);font-size:0.88rem;">Masukkan PIN keamanan untuk melanjutkan</p>
+    <div id="pinDots" class="pin-dots"></div>
+    <p id="lockError" style="color:var(--danger);font-size:0.84rem;min-height:1.2rem;margin-bottom:0.6rem;"></p>
+    <div class="keypad">
+      <button class="key-btn" data-key="1">1</button>
+      <button class="key-btn" data-key="2">2</button>
+      <button class="key-btn" data-key="3">3</button>
+      <button class="key-btn" data-key="4">4</button>
+      <button class="key-btn" data-key="5">5</button>
+      <button class="key-btn" data-key="6">6</button>
+      <button class="key-btn" data-key="7">7</button>
+      <button class="key-btn" data-key="8">8</button>
+      <button class="key-btn" data-key="9">9</button>
+      <button class="key-btn" data-key="clear" style="font-size:0.9rem;">Hapus</button>
+      <button class="key-btn" data-key="0">0</button>
+      <button class="key-btn" data-key="back" style="font-size:1rem;">⌫</button>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- DRAWER OVERLAY (MOBILE) -->
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+
+  <!-- APP SHELL -->
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGATION (ALL 9 MENUS) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-logo">
+        <div class="brand-badge">DP</div>
+        <div>
+          <div style="font-weight:800;font-size:1.05rem;line-height:1.1;">Daily Planner</div>
+          <div style="font-size:0.72rem;color:var(--text-secondary);">Offline Productivity</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebarNav">
+        <button class="nav-item active" data-view="beranda">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>1. Beranda</span>
+        </button>
+        <button class="nav-item" data-view="jadwal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>2. Jadwal</span>
+        </button>
+        <button class="nav-item" data-view="tugas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>3. Tugas</span>
+        </button>
+        <button class="nav-item" data-view="diary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>4. Diary Book</span>
+        </button>
+        <button class="nav-item" data-view="komitmen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>5. Komitmen</span>
+        </button>
+        <button class="nav-item" data-view="statistik">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>6. Statistik</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>7. History</span>
+        </button>
+        <button class="nav-item" data-view="profil">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>8. Profil</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>9. Settings</span>
+        </button>
+      </nav>
+
+      <div style="padding-top:0.8rem;border-top:1px solid var(--border-color);font-size:0.75rem;color:var(--text-secondary);">
+        <div class="offline-pill" style="width:100%;justify-content:center;">
+          <span class="offline-dot"></span> Mode Offline Lokal Aktif
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:0.65rem;flex:1;min-width:240px;">
+          <button id="btnOpenDrawer" class="btn-icon" title="Menu Navigasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="globalSearchInput" placeholder="Cari jadwal, tugas, diary, komitmen..." />
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+          <button id="btnQuickAddHeader" class="btn btn-primary btn-sm">+ Quick Add</button>
+          <button id="btnLockNow" class="btn-icon" title="Kunci Aplikasi" style="display:none;">🔒</button>
+          <div id="topbarAvatar" style="cursor:pointer;" title="Buka Profil"></div>
+        </div>
+      </header>
+
+      <!-- GLOBAL SEARCH RESULTS PANEL -->
+      <div id="globalSearchResults" class="card" style="display:none;margin-bottom:1.25rem;border:2px solid var(--primary);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+          <h3 style="font-size:1rem;">🔍 Hasil Pencarian Global</h3>
+          <button id="btnCloseSearch" class="btn btn-secondary btn-sm">Tutup</button>
+        </div>
+        <div id="globalSearchBody"></div>
+      </div>
+
+      <!-- ================= 1. BERANDA / DASHBOARD ================= -->
+      <section id="view-beranda" class="view-section active">
+        <div class="card" style="margin-bottom:1.2rem;background:linear-gradient(135deg, var(--primary-soft), var(--bg-card));">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div id="dashAvatar"></div>
+              <div>
+                <h1 id="dashGreeting" style="font-size:1.35rem;font-weight:800;">Halo, Pengguna!</h1>
+                <p id="dashDateTime" style="font-size:0.86rem;color:var(--text-secondary);font-weight:500;"></p>
+                <p id="dashQuote" style="font-size:0.84rem;font-style:italic;margin-top:0.35rem;color:var(--primary);"></p>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+              <button class="btn btn-primary btn-sm" onclick="app.openScheduleModal()">+ Jadwal</button>
+              <button class="btn btn-secondary btn-sm" onclick="app.openTaskModal()">+ Tugas</button>
+              <button class="btn btn-secondary btn-sm" onclick="app.openDiaryModal()">+ Diary</button>
+              <button class="btn btn-secondary btn-sm" onclick="app.openCommitmentModal()">+ Komitmen</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI SUMMARY CARDS -->
+        <div class="grid-4" style="margin-bottom:1.2rem;">
+          <div class="card card-hover">
+            <div style="font-size:0.78rem;color:var(--text-secondary);font-weight:600;">Jadwal Hari Ini</div>
+            <div id="dashTodaySchedCount" style="font-size:1.75rem;font-weight:800;margin:0.2rem 0;">0</div>
+            <div id="dashTodaySchedSub" style="font-size:0.76rem;color:var(--primary);">Kegiatan terjadwal</div>
+          </div>
+          <div class="card card-hover">
+            <div style="font-size:0.78rem;color:var(--text-secondary);font-weight:600;">Tugas Belum Selesai</div>
+            <div id="dashPendingTasks" style="font-size:1.75rem;font-weight:800;color:var(--warning);margin:0.2rem 0;">0</div>
+            <div style="font-size:0.76rem;color:var(--text-secondary);">Perlu diselesaikan</div>
+          </div>
+          <div class="card card-hover">
+            <div style="font-size:0.78rem;color:var(--text-secondary);font-weight:600;">Tugas Selesai</div>
+            <div id="dashDoneTasks" style="font-size:1.75rem;font-weight:800;color:var(--success);margin:0.2rem 0;">0</div>
+            <div style="font-size:0.76rem;color:var(--success);">Tersimpan di riwayat</div>
+          </div>
+          <div class="card card-hover">
+            <div style="font-size:0.78rem;color:var(--text-secondary);font-weight:600;">Komitmen Hari Ini</div>
+            <div id="dashCommitSummary" style="font-size:1.75rem;font-weight:800;color:var(--accent);margin:0.2rem 0;">0/0</div>
+            <div id="dashStreakBadge" style="font-size:0.76rem;color:var(--text-secondary);">🔥 Streak terbaik: 0 hari</div>
+          </div>
+        </div>
+
+        <!-- PROGRESS, MINI CALENDAR & UPCOMING -->
+        <div class="grid-3">
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+              <h3 style="font-size:1rem;">Progress Produktivitas</h3>
+              <button id="btnRefreshQuote" class="btn-icon" title="Ganti Motivasi">✨</button>
+            </div>
+            <div id="dashProgressRing" style="margin:0.75rem 0;"></div>
+            <p id="dashProgressDesc" style="font-size:0.82rem;text-align:center;color:var(--text-secondary);"></p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+              <h3 style="font-size:1rem;">Kalender Mini</h3>
+              <span id="miniCalMonthLabel" style="font-size:0.8rem;font-weight:700;color:var(--primary);"></span>
+            </div>
+            <div id="dashMiniCalendar"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+              <h3 style="font-size:1rem;">Kegiatan Terdekat</h3>
+              <button class="btn btn-secondary btn-sm" onclick="app.navigate('jadwal')">Semua</button>
+            </div>
+            <div id="dashUpcomingList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. JADWAL KEGIATAN ================= -->
+      <section id="view-jadwal" class="view-section">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+          <div>
+            <h2 style="font-size:1.35rem;font-weight:800;">Jadwal Kegiatan</h2>
+            <p style="font-size:0.84rem;color:var(--text-secondary);">Kelola agenda harian, pengulangan otomatis, dan pengingat lokal.</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="date" id="scheduleDatePicker" class="form-control" style="width:auto;" />
+            <button class="btn btn-primary" onclick="app.openScheduleModal()">+ Tambah Jadwal</button>
+          </div>
+        </div>
+
+        <div class="tab-bar" id="scheduleViewTabs">
+          <button class="tab-btn active" data-sview="daily">Harian</button>
+          <button class="tab-btn" data-sview="weekly">Mingguan</button>
+          <button class="tab-btn" data-sview="monthly">Bulanan</button>
+          <button class="tab-btn" data-sview="calendar">Kalender</button>
+          <button class="tab-btn" data-sview="timeline">Timeline</button>
+        </div>
+
+        <div id="scheduleContainer"></div>
+      </section>
+
+      <!-- ================= 3. TUGAS (TASK MANAGEMENT) ================= -->
+      <section id="view-tugas" class="view-section">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+          <div>
+            <h2 style="font-size:1.35rem;font-weight:800;">Manajemen Tugas</h2>
+            <p style="font-size:0.84rem;color:var(--text-secondary);">Atur prioritas, subtugas, deadline, dan seret untuk mengubah urutan.</p>
+          </div>
+          <button class="btn btn-primary" onclick="app.openTaskModal()">+ Tambah Tugas</button>
+        </div>
+
+        <div class="tab-bar" id="taskFilterTabs">
+          <button class="tab-btn active" data-tfilter="all">Semua Tugas</button>
+          <button class="tab-btn" data-tfilter="todo">Belum Dikerjakan</button>
+          <button class="tab-btn" data-tfilter="in_progress">Sedang Dikerjakan</button>
+          <button class="tab-btn" data-tfilter="completed">Sudah Selesai</button>
+          <button class="tab-btn" data-tfilter="overdue">Terlambat</button>
+          <button class="tab-btn" data-tfilter="high">Prioritas Tinggi</button>
+        </div>
+
+        <div id="taskListContainer"></div>
+      </section>
+
+      <!-- ================= 4. DIARY BOOK ================= -->
+      <section id="view-diary" class="view-section">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+          <div>
+            <h2 style="font-size:1.35rem;font-weight:800;">Diary Book</h2>
+            <p style="font-size:0.84rem;color:var(--text-secondary);">Jurnal pribadi estetik lengkap dengan mood tracker dan lampiran foto.</p>
+          </div>
+          <button class="btn btn-primary" onclick="app.openDiaryModal()">+ Tulis Catatan Baru</button>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
+          <input type="text" id="diarySearchInput" class="form-control" style="max-width:240px;" placeholder="Cari judul atau isi diary..." />
+          <select id="diaryMoodFilter" class="form-control" style="max-width:170px;">
+            <option value="all">Semua Mood</option>
+            <option value="😄 Bahagia">😄 Bahagia</option>
+            <option value="😌 Tenang">😌 Tenang</option>
+            <option value="🤩 Bersemangat">🤩 Bersemangat</option>
+            <option value="😐 Biasa Saja">😐 Biasa Saja</option>
+            <option value="😔 Sedih">😔 Sedih</option>
+            <option value="😤 Lelah / Stres">😤 Lelah / Stres</option>
+          </select>
+          <input type="date" id="diaryDateFilter" class="form-control" style="max-width:170px;" />
+          <button id="btnToggleDiaryCal" class="btn btn-secondary btn-sm">📅 Tampilan Kalender</button>
+          <button id="btnResetDiaryFilter" class="btn btn-secondary btn-sm">Reset</button>
+        </div>
+
+        <div id="diaryCalendarBox" class="card" style="display:none;margin-bottom:1rem;"></div>
+        <div id="diaryListContainer" class="grid-2"></div>
+      </section>
+
+      <!-- ================= 5. KOMITMEN ================= -->
+      <section id="view-komitmen" class="view-section">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+          <div>
+            <h2 style="font-size:1.35rem;font-weight:800;">Komitmen & Kebiasaan</h2>
+            <p style="font-size:0.84rem;color:var(--text-secondary);">Bangun konsistensi harian & mingguan, pantau streak serta heatmap aktivitas.</p>
+          </div>
+          <button class="btn btn-primary" onclick="app.openCommitmentModal()">+ Tambah Komitmen</button>
+        </div>
+
+        <div class="card" style="margin-bottom:1.1rem;">
+          <h3 style="font-size:1rem;margin-bottom:0.65rem;">Heatmap Konsistensi (12 Minggu Terakhir)</h3>
+          <div id="commitmentHeatmap"></div>
+        </div>
+
+        <div id="commitmentListContainer" class="grid-2"></div>
+      </section>
+
+      <!-- ================= 6. STATISTIK ================= -->
+      <section id="view-statistik" class="view-section">
+        <div style="margin-bottom:1rem;">
+          <h2 style="font-size:1.35rem;font-weight:800;">Statistik Produktivitas</h2>
+          <p style="font-size:0.84rem;color:var(--text-secondary);">Dihitung secara real-time dari data aktual di database lokal perangkatmu.</p>
+        </div>
+
+        <div id="statsKpiGrid" class="grid-4" style="margin-bottom:1.1rem;"></div>
+
+        <div class="grid-2" style="margin-bottom:1.1rem;">
+          <div class="card">
+            <h3 style="font-size:1rem;margin-bottom:0.65rem;">Produktivitas Harian (7 Hari Terakhir)</h3>
+            <canvas id="chartDailyCanvas"></canvas>
+          </div>
+          <div class="card">
+            <h3 style="font-size:1rem;margin-bottom:0.65rem;">Produktivitas Mingguan (4 Minggu Terakhir)</h3>
+            <canvas id="chartWeeklyCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:1rem;margin-bottom:0.65rem;">Produktivitas Bulanan (6 Bulan Terakhir)</h3>
+            <canvas id="chartMonthlyCanvas"></canvas>
+          </div>
+          <div class="card">
+            <h3 style="font-size:1rem;margin-bottom:0.65rem;">Kategori Paling Sering & Target Pencapaian</h3>
+            <div id="chartCategoryDonut" style="margin-bottom:1rem;"></div>
+            <div id="targetComparisonBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 7. HISTORY / RIWAYAT ================= -->
+      <section id="view-history" class="view-section">
+        <div style="margin-bottom:1rem;">
+          <h2 style="font-size:1.35rem;font-weight:800;">Riwayat Aktivitas (History)</h2>
+          <p style="font-size:0.84rem;color:var(--text-secondary);">Arsip permanen seluruh kegiatan dan tugas yang telah diselesaikan.</p>
+        </div>
+
+        <div class="tab-bar" id="historyTabs">
+          <button class="tab-btn active" data-htab="schedules">A. History Kegiatan</button>
+          <button class="tab-btn" data-htab="tasks">B. History Tugas</button>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
+          <input type="text" id="historySearchInput" class="form-control" style="max-width:230px;" placeholder="Cari riwayat..." />
+          <input type="date" id="historyDateFilter" class="form-control" style="max-width:165px;" />
+          <select id="historyCategoryFilter" class="form-control" style="max-width:170px;">
+            <option value="all">Semua Kategori</option>
+          </select>
+          <select id="historySortSelect" class="form-control" style="max-width:160px;">
+            <option value="newest">Terbaru</option>
+            <option value="oldest">Terlama</option>
+          </select>
+        </div>
+
+        <div id="historyListContainer"></div>
+      </section>
+
+      <!-- ================= 8. PROFIL PENGGUNA ================= -->
+      <section id="view-profil" class="view-section">
+        <div style="margin-bottom:1rem;">
+          <h2 style="font-size:1.35rem;font-weight:800;">Profil Pengguna</h2>
+          <p style="font-size:0.84rem;color:var(--text-secondary);">Kustomisasi identitas, foto profil, bingkai avatar, dan lihat lencana pencapaianmu.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:1.25rem;">
+              <div id="profilePreviewAvatar" style="margin-bottom:0.85rem;"></div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;">
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                  📷 Ganti Foto
+                  <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" />
+                </label>
+                <button id="btnRemovePhoto" class="btn btn-danger btn-sm">Hapus Foto</button>
+              </div>
+              <p id="profileJoinedDate" style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.65rem;"></p>
+            </div>
+
+            <div class="form-group">
+              <label>Nama Pengguna</label>
+              <input type="text" id="profileNameInput" class="form-control" placeholder="Masukkan nama lengkap atau panggilan" />
+            </div>
+            <div class="form-group">
+              <label>Motto / Bio Singkat</label>
+              <input type="text" id="profileBioInput" class="form-control" placeholder="Tuliskan motto produktivitasmu" />
+            </div>
+            <div class="form-group">
+              <label>Bingkai / Border Foto Profil</label>
+              <select id="profileBorderSelect" class="form-control">
+                <option value="classic">Classic</option>
+                <option value="minimalist">Minimalist</option>
+                <option value="gradient">Gradient</option>
+                <option value="neon">Neon</option>
+                <option value="gold">Gold</option>
+                <option value="silver">Silver</option>
+                <option value="premium">Premium</option>
+                <option value="colorful">Colorful</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Warna Aksen Profil</label>
+              <input type="color" id="profileAccentInput" class="form-control" style="height:42px;padding:4px;" />
+            </div>
+            <button id="btnSaveProfile" class="btn btn-primary" style="width:100%;">Simpan Perubahan Profil</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:1.1rem;">
+            <div class="card">
+              <h3 style="font-size:1rem;margin-bottom:0.75rem;">Ringkasan Pencapaian Produktivitas</h3>
+              <div id="profileStatsSummary" class="grid-2"></div>
+            </div>
+            <div class="card">
+              <h3 style="font-size:1rem;margin-bottom:0.75rem;">🏅 Achievement & Badge</h3>
+              <div id="profileBadgesContainer" class="grid-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 9. SETTINGS / PENGATURAN ================= -->
+      <section id="view-settings" class="view-section">
+        <div style="margin-bottom:1rem;">
+          <h2 style="font-size:1.35rem;font-weight:800;">Pengaturan Aplikasi</h2>
+          <p style="font-size:0.84rem;color:var(--text-secondary);">Personalisasi tema, notifikasi offline, keamanan PIN, dan cadangan data lokal.</p>
+        </div>
+
+        <div class="tab-bar" id="settingsTabs">
+          <button class="tab-btn active" data-stab="appearance">A. Tema & Tampilan</button>
+          <button class="tab-btn" data-stab="notifications">B. Notifikasi & Getar</button>
+          <button class="tab-btn" data-stab="security">C. Keamanan PIN</button>
+          <button class="tab-btn" data-stab="backup">D. Backup & Restore</button>
+          <button class="tab-btn" data-stab="danger">E. Hapus Semua Data</button>
+        </div>
+
+        <!-- TAB A: TEMA & TAMPILAN -->
+        <div id="stab-appearance" class="settings-panel card">
+          <h3 style="font-size:1.05rem;margin-bottom:0.85rem;">Tema & Kustomisasi Tampilan</h3>
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label>Pilih Preset Tema (11 Tema)</label>
+                <select id="setThemeSelect" class="form-control">
+                  <option value="light">Light Mode</option>
+                  <option value="dark">Dark Mode</option>
+                  <option value="amoled">AMOLED Black</option>
+                  <option value="ocean">Ocean Blue</option>
+                  <option value="purple">Purple Dream</option>
+                  <option value="forest">Forest Green</option>
+                  <option value="sunset">Sunset Orange</option>
+                  <option value="rose">Rose Pink</option>
+                  <option value="midnight">Midnight</option>
+                  <option value="minimalist">Minimalist White</option>
+                  <option value="custom">Custom Theme (Warna Kustom)</option>
+                </select>
+              </div>
+              <div id="customThemeColors" class="grid-3" style="margin-bottom:0.85rem;">
+                <div class="form-group">
+                  <label>Warna Utama</label>
+                  <input type="color" id="setPrimaryColor" class="form-control" style="height:40px;padding:3px;" />
+                </div>
+                <div class="form-group">
+                  <label>Warna Aksen</label>
+                  <input type="color" id="setAccentColor" class="form-control" style="height:40px;padding:3px;" />
+                </div>
+                <div class="form-group">
+                  <label>Background</label>
+                  <input type="color" id="setBgColor" class="form-control" style="height:40px;padding:3px;" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>Gaya Card</label>
+                  <select id="setCardStyle" class="form-control">
+                    <option value="elevated">Elevated (Shadow Lembut)</option>
+                    <option value="flat">Flat Minimalis</option>
+                    <option value="bordered">Bordered Tegas</option>
+                    <option value="glass">Glassmorphism</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Bentuk Sudut Komponen</label>
+                  <select id="setRadius" class="form-control">
+                    <option value="8px">Sharp (8px)</option>
+                    <option value="12px">Modern (12px)</option>
+                    <option value="16px">Rounded (16px)</option>
+                    <option value="24px">Pill Soft (24px)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group">
+                  <label>Ukuran Teks</label>
+                  <select id="setFontSize" class="form-control">
+                    <option value="small">Kecil</option>
+                    <option value="medium">Sedang (Default)</option>
+                    <option value="large">Besar</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Animasi Transisi</label>
+                  <select id="setAnimations" class="form-control">
+                    <option value="true">Aktif</option>
+                    <option value="false">Nonaktif (Hemat Baterai)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Tampilan Navigasi</label>
+                  <select id="setNavStyle" class="form-control">
+                    <option value="auto">Otomatis (Responsif)</option>
+                    <option value="bottom">Bottom Bar Mode</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;gap:0.6rem;margin-top:0.5rem;">
+                <button id="btnPreviewTheme" class="btn btn-secondary">👁️ Preview Tema</button>
+                <button id="btnApplyTheme" class="btn btn-primary">✅ Terapkan & Simpan</button>
+              </div>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:0.83rem;font-weight:600;margin-bottom:0.45rem;">Live Preview Tampilan</label>
+              <div id="themePreviewBox" class="card" style="border:2px dashed var(--primary);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+                  <strong>Contoh Kartu Produktivitas</strong>
+                  <span class="badge badge-cat">Preview</span>
+                </div>
+                <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:0.85rem;">
+                  Ini adalah simulasi tampilan warna utama, aksen, latar belakang, gaya kartu, dan kelengkungan sudut sebelum disimpan.
+                </p>
+                <div style="display:flex;gap:0.5rem;">
+                  <span class="btn btn-primary btn-sm">Tombol Utama</span>
+                  <span class="btn btn-secondary btn-sm">Tombol Sekunder</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB B: NOTIFIKASI & PENGINGAT -->
+        <div id="stab-notifications" class="settings-panel card" style="display:none;">
+          <h3 style="font-size:1.05rem;margin-bottom:0.85rem;">Pengaturan Notifikasi Offline & Getaran</h3>
+          <div style="background:var(--bg-elevated);padding:0.85rem;border-radius:12px;font-size:0.82rem;margin-bottom:1rem;">
+            ℹ️ <strong>Catatan Teknis Offline:</strong> Aplikasi menggunakan <em>Local Notifications API</em> &amp; <em>Service Worker</em> tanpa server. Notifikasi berjalan akurat saat aplikasi aktif/minimized di latar belakang. Pada beberapa browser mobile, jika aplikasi ditutup paksa (force-close), OS dapat menjeda timer latar belakang hingga aplikasi dibuka kembali.
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label><input type="checkbox" id="setNotifEnabled" /> Aktifkan Sistem Pengingat Lokal</label>
+              </div>
+              <div class="form-group">
+                <label><input type="checkbox" id="setNotifSched" /> Pengingat Jadwal Sebelum Dimulai</label>
+              </div>
+              <div class="form-group">
+                <label><input type="checkbox" id="setNotifTask" /> Pengingat Deadline Tugas Mendekat</label>
+              </div>
+              <div class="form-group">
+                <label><input type="checkbox" id="setNotifCommit" /> Pengingat Harian Komitmen</label>
+              </div>
+            </div>
+            <div>
+              <div class="form-group">
+                <label>Waktu Pengingat Default Jadwal</label>
+                <select id="setNotifLead" class="form-control">
+                  <option value="5">5 menit sebelumnya</option>
+                  <option value="10">10 menit sebelumnya</option>
+                  <option value="15">15 menit sebelumnya</option>
+                  <option value="30">30 menit sebelumnya</option>
+                  <option value="60">60 menit sebelumnya</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Jam Pengingat Komitmen Harian</label>
+                <input type="time" id="setNotifCommitTime" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Pola Getaran (Haptic Vibration)</label>
+                <select id="setNotifVibration" class="form-control">
+                  <option value="none">Tanpa getaran</option>
+                  <option value="short">Getaran singkat</option>
+                  <option value="normal">Getaran normal</option>
+                  <option value="repeat">Getaran berulang</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button id="btnRequestNotifPerm" class="btn btn-secondary btn-sm">🔔 Izin Notifikasi OS</button>
+                <button id="btnTestNotif" class="btn btn-secondary btn-sm">📳 Uji Notifikasi & Getar</button>
+                <button id="btnSaveNotifSettings" class="btn btn-primary btn-sm">Simpan Pengaturan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB C: KEAMANAN APLIKASI -->
+        <div id="stab-security" class="settings-panel card" style="display:none;">
+          <h3 style="font-size:1.05rem;margin-bottom:0.4rem;">Keamanan Kunci PIN (SHA-256 Lokal)</h3>
+          <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">PIN tidak pernah disimpan sebagai teks biasa, melainkan di-hash menggunakan SHA-256 + Salt acak di perangkat.</p>
+          <div id="securityStatusBadge" style="margin-bottom:1rem;"></div>
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label>Buat / Ganti PIN (4–6 Digit Angka)</label>
+                <input type="password" inputmode="numeric" maxlength="6" id="secNewPin" class="form-control" placeholder="Contoh: 123456" />
+              </div>
+              <div class="form-group">
+                <label>Konfirmasi PIN</label>
+                <input type="password" inputmode="numeric" maxlength="6" id="secConfirmPin" class="form-control" placeholder="Ulangi PIN" />
+              </div>
+              <div class="form-group">
+                <label>Kunci Otomatis Setelah Tidak Aktif</label>
+                <select id="secAutoLock" class="form-control">
+                  <option value="0">Nonaktif (Hanya saat dibuka kembali)</option>
+                  <option value="1">1 Menit</option>
+                  <option value="5">5 Menit</option>
+                  <option value="15">15 Menit</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button id="btnSavePin" class="btn btn-primary">🔐 Aktifkan / Simpan PIN</button>
+                <button id="btnDisablePin" class="btn btn-danger" style="display:none;">Nonaktifkan PIN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB D: BACKUP & RESTORE -->
+        <div id="stab-backup" class="settings-panel card" style="display:none;">
+          <h3 style="font-size:1.05rem;margin-bottom:0.85rem;">Ekspor (Backup) & Impor (Restore) Data Lokal</h3>
+          <div class="grid-2">
+            <div>
+              <h4 style="font-size:0.92rem;margin-bottom:0.5rem;">📤 Ekspor Data</h4>
+              <div class="form-group">
+                <label>Pilih Cakupan Data</label>
+                <select id="exportScopeSelect" class="form-control">
+                  <option value="all">Seluruh Data (Termasuk Profil, Foto & Pengaturan)</option>
+                  <option value="schedules">Jadwal Kegiatan Saja</option>
+                  <option value="tasks">Tugas Saja</option>
+                  <option value="diary">Diary Book Saja</option>
+                  <option value="commitments">Komitmen Saja</option>
+                  <option value="history">History / Riwayat Saja</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button id="btnExportJSON" class="btn btn-primary">⬇️ Export JSON (Backup Lengkap)</button>
+                <button id="btnExportCSV" class="btn btn-secondary">📊 Export CSV (Tabel)</button>
+              </div>
+            </div>
+
+            <div>
+              <h4 style="font-size:0.92rem;margin-bottom:0.5rem;">📥 Impor / Restore Data</h4>
+              <div class="form-group">
+                <label>Pilih File Backup (.json)</label>
+                <input type="file" id="importFileInput" accept=".json,application/json" class="form-control" />
+              </div>
+              <div id="importPreviewBox" style="display:none;background:var(--bg-elevated);padding:0.85rem;border-radius:12px;margin-bottom:0.75rem;font-size:0.83rem;"></div>
+              <div id="importActionsBox" style="display:none;">
+                <div class="form-group">
+                  <label>Mode Impor Data</label>
+                  <select id="importModeSelect" class="form-control">
+                    <option value="merge">Gabungkan dengan Data Saat Ini (Merge)</option>
+                    <option value="replace">Ganti Seluruh Data Lama (Replace)</option>
+                  </select>
+                </div>
+                <button id="btnConfirmImport" class="btn btn-primary">✅ Konfirmasi & Jalankan Restore</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB E: HAPUS SEMUA DATA -->
+        <div id="stab-danger" class="settings-panel card" style="display:none;border:1px solid var(--danger);">
+          <h3 style="font-size:1.05rem;color:var(--danger);margin-bottom:0.5rem;">⚠️ Zona Berbahaya: Hapus Semua Data</h3>
+          <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:1rem;">
+            Tindakan ini akan menghapus secara permanen seluruh jadwal, tugas, catatan diary, komitmen, riwayat, statistik, foto profil, dan pengaturan dari penyimpanan lokal perangkat ini.
+          </p>
+          <button id="btnStartErase" class="btn btn-danger">🗑️ Hapus Seluruh Data Aplikasi</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="bnav-btn active" data-view="beranda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button class="bnav-btn" data-view="jadwal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Jadwal</span>
+    </button>
+    <button class="bnav-btn" data-view="tugas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Tugas</span>
+    </button>
+    <button class="bnav-btn" data-view="diary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Diary</span>
+    </button>
+    <button class="bnav-btn" id="btnBottomMore">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span>Lainnya</span>
+    </button>
+  </nav>
+
+  <!-- UNIVERSAL MODAL -->
+  <div id="appModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border-color);">
+        <h3 id="modalTitle" style="font-size:1.1rem;font-weight:800;">Modal</h3>
+        <button id="btnCloseModal" class="btn-icon">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="./js/db.js"></script>
+  <script src="./js/notifications.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
